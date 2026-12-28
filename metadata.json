@@ -1,0 +1,6 @@
+{
+  "name": "NEXORA FC — Born in Fire",
+  "description": "Official digital home of NEXORA FC, a futuristic fictional Spanish football club based at the 110,000-seat NEXORA DOME.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

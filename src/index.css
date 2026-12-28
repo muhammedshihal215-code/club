@@ -1,0 +1,68 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Oswald", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-night: #060609;
+  --color-obsidian: #0c0c12;
+  --color-surface: #12121a;
+  --color-elevated: #181823;
+  --color-crimson: #d91e36;
+  --color-crimson-bright: #ef2e48;
+  --color-violet: #7c3aed;
+  --color-violet-bright: #9353ff;
+  --color-silver: #c8cdd6;
+  --color-muted: #8a92a0;
+}
+
+@layer base {
+  html {
+    background-color: #060609;
+    color: #f2f4f8;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #060609;
+    color: #f2f4f8;
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.nexora-hairline {
+  border-color: rgba(200, 205, 214, 0.11);
+}
+
+.nexora-glass {
+  background: rgba(14, 14, 21, 0.78);
+  border: 1px solid rgba(200, 205, 214, 0.12);
+}
+
+.nexora-glow-crimson {
+  box-shadow: 0 0 36px rgba(217, 30, 54, 0.22);
+}
+
+.nexora-glow-violet {
+  box-shadow: 0 0 36px rgba(124, 58, 237, 0.22);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

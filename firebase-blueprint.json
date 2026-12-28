@@ -1,0 +1,160 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized administrator registry record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "maxLength": 100 },
+        "role": { "type": "string", "enum": ["admin", "owner"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "role", "createdAt"]
+    },
+    "ClubInfo": {
+      "title": "ClubInfo",
+      "description": "Core identity and stadium configuration for NEXORA FC.",
+      "type": "object",
+      "properties": {
+        "clubName": { "type": "string", "maxLength": 80 },
+        "country": { "type": "string", "maxLength": 60 },
+        "stadiumName": { "type": "string", "maxLength": 80 },
+        "stadiumCapacity": { "type": "number" },
+        "chairman": { "type": "string", "maxLength": 80 },
+        "headCoach": { "type": "string", "maxLength": 80 },
+        "mainSponsor": { "type": "string", "maxLength": 60 },
+        "kitManufacturer": { "type": "string", "maxLength": 60 },
+        "motto": { "type": "string", "maxLength": 80 },
+        "philosophy": { "type": "string", "maxLength": 240 },
+        "transferBudgetBillions": { "type": "number" },
+        "leaguePosition": { "type": "number" },
+        "leaguePoints": { "type": "number" },
+        "seasonLabel": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["clubName", "country", "stadiumName", "stadiumCapacity", "chairman", "headCoach", "mainSponsor", "kitManufacturer", "motto", "philosophy", "transferBudgetBillions", "leaguePosition", "leaguePoints", "seasonLabel", "updatedAt"]
+    },
+    "Player": {
+      "title": "Player",
+      "description": "First-team squad player profile.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 80 },
+        "shortName": { "type": "string", "maxLength": 30 },
+        "number": { "type": "number" },
+        "position": { "type": "string", "enum": ["GK", "DEF", "MID", "FWD"] },
+        "roleDetail": { "type": "string", "maxLength": 40 },
+        "nationality": { "type": "string", "maxLength": 50 },
+        "rating": { "type": "number" },
+        "marketValueM": { "type": "number" },
+        "contractEnd": { "type": "string", "maxLength": 20 },
+        "goals": { "type": "number" },
+        "assists": { "type": "number" },
+        "appearances": { "type": "number" },
+        "heightCm": { "type": "number" },
+        "preferredFoot": { "type": "string", "enum": ["Right", "Left", "Both"] },
+        "bio": { "type": "string", "maxLength": 400 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "isCaptain": { "type": "boolean" },
+        "isViceCaptain": { "type": "boolean" },
+        "pace": { "type": "number" },
+        "shooting": { "type": "number" },
+        "passing": { "type": "number" },
+        "dribbling": { "type": "number" },
+        "defending": { "type": "number" },
+        "physical": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "shortName", "number", "position", "roleDetail", "nationality", "rating", "marketValueM", "contractEnd", "goals", "assists", "appearances", "heightCm", "preferredFoot", "bio", "updatedAt"]
+    },
+    "NewsArticle": {
+      "title": "NewsArticle",
+      "description": "Club editorial article, match report, interview, or press note.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 140 },
+        "category": { "type": "string", "enum": ["Club News", "Match Report", "Interview", "Press Conference", "Training", "Highlights"] },
+        "summary": { "type": "string", "maxLength": 320 },
+        "body": { "type": "string", "maxLength": 4000 },
+        "author": { "type": "string", "maxLength": 80 },
+        "publishedDate": { "type": "string", "maxLength": 30 },
+        "readTime": { "type": "string", "maxLength": 20 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "featured": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "summary", "body", "author", "publishedDate", "readTime", "featured", "updatedAt"]
+    },
+    "MatchRecord": {
+      "title": "MatchRecord",
+      "description": "Upcoming fixture or completed match result (simulation).",
+      "type": "object",
+      "properties": {
+        "opponent": { "type": "string", "maxLength": 80 },
+        "opponentCode": { "type": "string", "maxLength": 6 },
+        "competition": { "type": "string", "maxLength": 80 },
+        "date": { "type": "string", "maxLength": 30 },
+        "kickoff": { "type": "string", "maxLength": 20 },
+        "venue": { "type": "string", "maxLength": 80 },
+        "isHome": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["upcoming", "live", "finished"] },
+        "nexoraScore": { "type": "number" },
+        "opponentScore": { "type": "number" },
+        "possession": { "type": "number" },
+        "shots": { "type": "number" },
+        "shotsOnTarget": { "type": "number" },
+        "xg": { "type": "number" },
+        "motm": { "type": "string", "maxLength": 80 },
+        "scorersSummary": { "type": "string", "maxLength": 240 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["opponent", "opponentCode", "competition", "date", "kickoff", "venue", "isHome", "status", "nexoraScore", "opponentScore", "possession", "shots", "shotsOnTarget", "xg", "motm", "scorersSummary", "updatedAt"]
+    },
+    "TransferRecord": {
+      "title": "TransferRecord",
+      "description": "Fictional incoming, outgoing, or proposed transfer record.",
+      "type": "object",
+      "properties": {
+        "playerName": { "type": "string", "maxLength": 80 },
+        "position": { "type": "string", "enum": ["GK", "DEF", "MID", "FWD"] },
+        "fromClub": { "type": "string", "maxLength": 80 },
+        "toClub": { "type": "string", "maxLength": 80 },
+        "direction": { "type": "string", "enum": ["incoming", "outgoing", "proposal"] },
+        "feeM": { "type": "number" },
+        "contractYears": { "type": "number" },
+        "wageK": { "type": "number" },
+        "status": { "type": "string", "enum": ["Completed", "In Talks", "Proposal Sent", "Declined"] },
+        "windowLabel": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["playerName", "position", "fromClub", "toClub", "direction", "feeM", "contractYears", "wageK", "status", "windowLabel", "updatedAt"]
+    },
+    "TacticalLineup": {
+      "title": "TacticalLineup",
+      "description": "Saved tactical formation, starting XI, substitutes, and pitch coordinates.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 80 },
+        "formation": { "type": "string", "enum": ["4-4-2", "4-3-3", "4-2-3-1"] },
+        "starters": { "type": "array" },
+        "substitutes": { "type": "array" },
+        "positions": { "type": "object" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "isOfficial": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "formation", "starters", "substitutes", "positions", "ownerId", "isOfficial", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": { "schema": { "$ref": "#/entities/AdminUser" }, "description": "Authorized admin UIDs." },
+    "/clubInfo/{infoId}": { "schema": { "$ref": "#/entities/ClubInfo" }, "description": "Club profile & stadium identity." },
+    "/players/{playerId}": { "schema": { "$ref": "#/entities/Player" }, "description": "First-team squad roster." },
+    "/news/{articleId}": { "schema": { "$ref": "#/entities/NewsArticle" }, "description": "Club news & editorial media." },
+    "/matches/{matchId}": { "schema": { "$ref": "#/entities/MatchRecord" }, "description": "Simulated fixtures & results." },
+    "/transfers/{transferId}": { "schema": { "$ref": "#/entities/TransferRecord" }, "description": "Fictional transfer market ledger." },
+    "/lineups/{lineupId}": { "schema": { "$ref": "#/entities/TacticalLineup" }, "description": "Saved tactical board formations." }
+  }
+}
