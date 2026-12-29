@@ -227,7 +227,22 @@ function clearRateLimit(key: string) {
   rateLimits.delete(key);
 }
 
+function pruneExpiredAuth() {
+  const now = Date.now();
+  for (const [k, s] of sessions.entries()) {
+    if (now > s.expiresAt || now - s.lastActiveAt > IDLE_TTL_MS) {
+      sessions.delete(k);
+    }
+  }
+  for (const [k, p] of pending2faMap.entries()) {
+    if (now > p.expiresAt) {
+      pending2faMap.delete(k);
+    }
+  }
+}
+
 function createCoachSession(req: Request): { rawToken: string; session: CoachSession } {
+  pruneExpiredAuth();
   const rawToken = crypto.randomBytes(32).toString('base64url');
   const now = Date.now();
   const session: CoachSession = {
@@ -395,6 +410,7 @@ async function startServer() {
     }
 
     if (ownerState.totpEnabled && ownerState.totpSecret) {
+      pruneExpiredAuth();
       const pendingRaw = crypto.randomBytes(24).toString('base64url');
       const pendingHash = hashToken(pendingRaw);
       pending2faMap.set(pendingHash, {
@@ -441,6 +457,7 @@ async function startServer() {
       });
     }
 
+    pruneExpiredAuth();
     const pendingToken = String(req.body?.pendingToken || '');
     const code = String(req.body?.code || '');
     const pendingHash = hashToken(pendingToken);
@@ -547,6 +564,7 @@ async function startServer() {
 
   // 8. Protected Security Center Overview
   app.get('/api/coach-admin/security', requireCoachAuth, (req: AuthedRequest, res) => {
+    pruneExpiredAuth();
     const activeSessions = Array.from(sessions.values()).map((s) => ({
       id: s.id,
       ip: s.ip,

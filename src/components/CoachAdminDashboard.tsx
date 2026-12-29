@@ -39,6 +39,7 @@ import {
   type SecurityOverview,
   type TrainingSession,
 } from '../lib/coachApi';
+import { sanitizeImageUrlClient, slugId } from '../lib/firebase';
 import { SafeImage } from './ClubVisuals';
 import { TacticsView } from './TacticsView';
 
@@ -285,7 +286,13 @@ export function CoachAdminDashboard(props: CoachAdminDashboardProps) {
     setBusy(true);
     try {
       const existing = players.find((x) => x.id === editingPlayerId);
-      const id = editingPlayerId || pName.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      const id = slugId(editingPlayerId || pName);
+      const trimmedImage = pImageUrl.trim();
+      const safeImg = trimmedImage ? sanitizeImageUrlClient(trimmedImage) : undefined;
+      if (trimmedImage && !safeImg) {
+        notify('Image URL must start with https://, http://, or /src/assets/.');
+        return;
+      }
       await onSavePlayer({
         id,
         name: pName.trim(),
@@ -303,7 +310,7 @@ export function CoachAdminDashboard(props: CoachAdminDashboardProps) {
         heightCm: existing?.heightCm ?? 182,
         preferredFoot: existing?.preferredFoot ?? 'Right',
         bio: existing?.bio ?? 'First-team squad player managed by Head Coach Shihal.',
-        imageUrl: pImageUrl.trim() || existing?.imageUrl,
+        imageUrl: safeImg || existing?.imageUrl,
         isCaptain: existing?.isCaptain ?? false,
         isViceCaptain: existing?.isViceCaptain ?? false,
         pace: existing?.pace ?? 82,
@@ -606,7 +613,15 @@ export function CoachAdminDashboard(props: CoachAdminDashboardProps) {
                     <span>{editingPlayerId ? 'Update Player' : 'Add to Squad'}</span>
                   </button>
                   {editingPlayerId && (
-                    <button type="button" onClick={() => { setEditingPlayerId(null); setPName(''); }} className="px-3 py-2 text-xs text-[#c8cdd6] bg-white/[0.06] rounded-sm cursor-pointer">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingPlayerId(null);
+                        setPName('');
+                        setPImageUrl('');
+                      }}
+                      className="px-3 py-2 text-xs text-[#c8cdd6] bg-white/[0.06] rounded-sm cursor-pointer"
+                    >
                       Cancel
                     </button>
                   )}
@@ -1118,13 +1133,19 @@ export function CoachAdminDashboard(props: CoachAdminDashboardProps) {
                       {(['rating', 'appearances', 'goals', 'assists', 'marketValueM'] as const).map((field) => (
                         <td key={field} className="py-2 px-2 text-center">
                           <input
+                            key={`${field}-${p[field]}`}
                             type="number"
                             defaultValue={p[field]}
                             onBlur={async (e) => {
                               const val = Number(e.target.value);
                               if (!Number.isFinite(val) || val === p[field]) return;
+                              const nextVal =
+                                field === 'rating'
+                                  ? Math.max(40, Math.min(99, Math.round(val)))
+                                  : Math.max(0, Math.round(val));
+                              if (nextVal === p[field]) return;
                               try {
-                                await onSavePlayer({ ...p, [field]: Math.max(0, Math.round(val)) });
+                                await onSavePlayer({ ...p, [field]: nextVal });
                                 notify(`Updated ${p.shortName} ${field}.`);
                               } catch (err) {
                                 notify(err instanceof Error ? err.message : 'Unable to update player stat.');
@@ -1165,18 +1186,18 @@ export function CoachAdminDashboard(props: CoachAdminDashboardProps) {
                     <input value={infoDraft.stadiumName} onChange={(e) => setInfoDraft({ ...infoDraft, stadiumName: e.target.value })} className="w-full px-3 py-2 text-sm bg-[#14141d] border border-white/12 rounded-sm text-white" />
                   </label>
                   <label className="space-y-1 text-xs text-[#9aa1ae]">Capacity
-                    <input type="number" value={infoDraft.stadiumCapacity} onChange={(e) => setInfoDraft({ ...infoDraft, stadiumCapacity: Number(e.target.value) })} className="w-full px-3 py-2 text-sm font-mono bg-[#14141d] border border-white/12 rounded-sm text-white" />
+                    <input type="number" value={infoDraft.stadiumCapacity} onChange={(e) => setInfoDraft({ ...infoDraft, stadiumCapacity: Number(e.target.value) || 0 })} className="w-full px-3 py-2 text-sm font-mono bg-[#14141d] border border-white/12 rounded-sm text-white" />
                   </label>
                   <label className="space-y-1 text-xs text-[#9aa1ae]">Transfer Budget (€B)
-                    <input type="number" value={infoDraft.transferBudgetBillions} onChange={(e) => setInfoDraft({ ...infoDraft, transferBudgetBillions: Number(e.target.value) })} className="w-full px-3 py-2 text-sm font-mono bg-[#14141d] border border-white/12 rounded-sm text-white" />
+                    <input type="number" value={infoDraft.transferBudgetBillions} onChange={(e) => setInfoDraft({ ...infoDraft, transferBudgetBillions: Number(e.target.value) || 0 })} className="w-full px-3 py-2 text-sm font-mono bg-[#14141d] border border-white/12 rounded-sm text-white" />
                   </label>
                   <label className="space-y-1 text-xs text-[#9aa1ae]">Main Sponsor
                     <input value={infoDraft.mainSponsor} onChange={(e) => setInfoDraft({ ...infoDraft, mainSponsor: e.target.value })} className="w-full px-3 py-2 text-sm bg-[#14141d] border border-white/12 rounded-sm text-white" />
                   </label>
                   <label className="space-y-1 text-xs text-[#9aa1ae]">League Position / Points
                     <div className="grid grid-cols-2 gap-2">
-                      <input type="number" value={infoDraft.leaguePosition} onChange={(e) => setInfoDraft({ ...infoDraft, leaguePosition: Number(e.target.value) })} className="px-3 py-2 text-sm font-mono bg-[#14141d] border border-white/12 rounded-sm text-white" />
-                      <input type="number" value={infoDraft.leaguePoints} onChange={(e) => setInfoDraft({ ...infoDraft, leaguePoints: Number(e.target.value) })} className="px-3 py-2 text-sm font-mono bg-[#14141d] border border-white/12 rounded-sm text-white" />
+                      <input type="number" value={infoDraft.leaguePosition} onChange={(e) => setInfoDraft({ ...infoDraft, leaguePosition: Number(e.target.value) || 1 })} className="px-3 py-2 text-sm font-mono bg-[#14141d] border border-white/12 rounded-sm text-white" />
+                      <input type="number" value={infoDraft.leaguePoints} onChange={(e) => setInfoDraft({ ...infoDraft, leaguePoints: Number(e.target.value) || 0 })} className="px-3 py-2 text-sm font-mono bg-[#14141d] border border-white/12 rounded-sm text-white" />
                     </div>
                   </label>
                 </div>
@@ -1194,6 +1215,12 @@ export function CoachAdminDashboard(props: CoachAdminDashboardProps) {
                     e.preventDefault();
                     if (!nTitle.trim()) return;
                     try {
+                      const trimmedNewsImg = nImage.trim();
+                      const safeNewsImg = trimmedNewsImg ? sanitizeImageUrlClient(trimmedNewsImg) : undefined;
+                      if (trimmedNewsImg && !safeNewsImg) {
+                        notify('Image URL must start with https://, http://, or /src/assets/.');
+                        return;
+                      }
                       await onSaveNews({
                         id: `news-${Date.now()}`,
                         title: nTitle.trim(),
@@ -1203,7 +1230,7 @@ export function CoachAdminDashboard(props: CoachAdminDashboardProps) {
                         author: 'Shihal Office',
                         publishedDate: 'Dec 27, 2026',
                         readTime: '3 min read',
-                        imageUrl: nImage.trim() || undefined,
+                        imageUrl: safeNewsImg,
                         featured: false,
                       });
                       setNTitle(''); setNSummary(''); setNBody(''); setNImage('');

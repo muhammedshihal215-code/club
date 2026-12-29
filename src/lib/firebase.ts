@@ -113,6 +113,22 @@ export function slugId(raw: string): string {
   return clean || `item-${Date.now()}`;
 }
 
+export function sanitizeImageUrlClient(url?: string): string | undefined {
+  if (!url) return undefined;
+  const trimmed = url.trim();
+  if (!trimmed) return undefined;
+  if (trimmed.startsWith('/src/assets/')) return trimmed.slice(0, 500);
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.toString().slice(0, 500);
+    }
+  } catch {
+    return undefined;
+  }
+  return undefined;
+}
+
 export async function fetchClubSnapshot(): Promise<{
   clubInfo: ClubInfo | null;
   players: Player[];
@@ -234,8 +250,9 @@ export async function savePlayerDoc(player: Player): Promise<void> {
     physical: Math.max(1, Math.min(99, Math.round(player.physical ?? 80))),
     updatedAt: serverTimestamp(),
   };
-  if (player.imageUrl) {
-    payload.imageUrl = player.imageUrl.slice(0, 500);
+  const safeImg = sanitizeImageUrlClient(player.imageUrl);
+  if (safeImg) {
+    payload.imageUrl = safeImg;
   }
   try {
     await setDoc(doc(db, 'players', id), payload);
@@ -265,8 +282,9 @@ export async function saveNewsDoc(article: NewsArticle): Promise<void> {
     featured: Boolean(article.featured),
     updatedAt: serverTimestamp(),
   };
-  if (article.imageUrl) {
-    payload.imageUrl = article.imageUrl.slice(0, 500);
+  const safeImg = sanitizeImageUrlClient(article.imageUrl);
+  if (safeImg) {
+    payload.imageUrl = safeImg;
   }
   try {
     await setDoc(doc(db, 'news', id), payload);

@@ -712,6 +712,7 @@ export function TacticsView({
       renderer.domElement.removeEventListener('pointerup', onPointerUp);
       controls.dispose();
       turfTex.dispose();
+      scene.environment?.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);
@@ -764,7 +765,12 @@ export function TacticsView({
     setSaveMessage(null);
     try {
       await onSaveLineup({
-        id: lineupName.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 50) || `lineup-${Date.now()}`,
+        id:
+          lineupName
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-+|-+$/g, '')
+            .slice(0, 50) || `lineup-${Date.now()}`,
         name: lineupName.trim() || `${formation} Tactical XI`,
         formation,
         starters,

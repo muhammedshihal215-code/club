@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import type { NewsArticle, NewsCategory } from '../types/club';
 import { SafeImage } from './ClubVisuals';
@@ -22,6 +22,12 @@ const CATEGORIES: ('All' | NewsCategory)[] = [
 export function MediaView({ news, initialArticle, onClearInitial }: MediaViewProps) {
   const [category, setCategory] = useState<'All' | NewsCategory>('All');
   const [activeArticle, setActiveArticle] = useState<NewsArticle | null>(initialArticle ?? null);
+
+  useEffect(() => {
+    if (initialArticle) {
+      setActiveArticle(initialArticle);
+    }
+  }, [initialArticle]);
 
   const visible =
     category === 'All' ? news : news.filter((a) => a.category === category);

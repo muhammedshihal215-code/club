@@ -24,6 +24,10 @@ function isSafeImageSrc(src?: string): boolean {
 export function SafeImage({ src, alt, className = '', fallbackTitle }: SafeImageProps) {
   const [failed, setFailed] = useState(false);
 
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
+
   if (!src || failed || !isSafeImageSrc(src)) {
     return (
       <div
@@ -162,7 +166,11 @@ export function DragonSilhouetteSVG({ className = '' }: { className?: string }) 
 export function PlayerCardArt({ player }: { player: Player }) {
   const [imgFailed, setImgFailed] = useState(false);
 
-  if (player.imageUrl && !imgFailed) {
+  useEffect(() => {
+    setImgFailed(false);
+  }, [player.imageUrl]);
+
+  if (player.imageUrl && !imgFailed && isSafeImageSrc(player.imageUrl)) {
     return (
       <img
         src={player.imageUrl}

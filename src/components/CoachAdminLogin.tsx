@@ -223,9 +223,15 @@ export function CoachAdminLogin({ onAuthenticated, onExitToPublic }: CoachAdminL
               </span>
               <button
                 onClick={() => {
-                  navigator.clipboard?.writeText(issuedRecovery);
-                  setCopiedRecovery(true);
-                  window.setTimeout(() => setCopiedRecovery(false), 1800);
+                  if (navigator.clipboard?.writeText) {
+                    navigator.clipboard
+                      .writeText(issuedRecovery)
+                      .then(() => {
+                        setCopiedRecovery(true);
+                        window.setTimeout(() => setCopiedRecovery(false), 1800);
+                      })
+                      .catch(() => undefined);
+                  }
                 }}
                 className="text-xs text-[#c8cdd6] hover:text-white inline-flex items-center gap-1 cursor-pointer"
               >
